@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="카스야 타이머" />
   <link rel="apple-touch-icon" href="icon.png" />
-  <title>테츠 카츠야 드립 타이머</title>
+  <title>테츠 카스야 드립 타이머</title>
   <style>
     :root {
       --bg: #121212;
@@ -89,7 +89,11 @@
       padding: 15px; border-radius: 12px; border: 1px solid var(--border);
       background: #2a2a2a; color: var(--text); font-size: 0.95rem; font-weight: 700; cursor: pointer;
     }
-    .schedule { margin-top: 12px; max-height: 240px; overflow-y: auto; }
+    .schedule {
+      position: relative;
+      margin-top: 12px; max-height: 240px; overflow-y: auto;
+      scroll-behavior: smooth;
+    }
     .sch-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; color: var(--muted);
@@ -237,7 +241,6 @@
   let audioCtx = null;
   let wakeLock = null;
 
-  // 화면 꺼짐 방지 (Screen Wake Lock API)
   async function requestWakeLock() {
     if ('wakeLock' in navigator) {
       try {
@@ -316,6 +319,15 @@
       else if (isRunning && idx < lastSpokenIdx) cls += ' done';
       return `<div class="${cls}"><span><strong>${formatTime(st.t)}</strong> ${st.title}</span><span>${st.desc.split('·')[0]}</span></div>`;
     }).join('');
+
+    // 현재 진행 중인 단계가 창 가운데로 오도록 자동 스크롤
+    const activeEl = box.querySelector('.sch-item.active');
+    if (activeEl) {
+      const targetTop = activeEl.offsetTop - (box.clientHeight / 2) + (activeEl.clientHeight / 2);
+      box.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    } else if (!isRunning) {
+      box.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     document.getElementById('water-summary').textContent = `원두 ${dose}g / 물 ${dose * 15}g`;
     document.getElementById('prep-note').innerHTML = recipe === '2026'
