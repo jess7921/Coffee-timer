@@ -835,7 +835,27 @@
     let wakeLock = null;
     let lastScanText = '';
     let lastTasteLabel = '';
-    let currentAudioEl = null;
+
+    // 아이폰 사파리 자동 재생 차단을 피하기 위한 단일 공용 오디오 객체
+    const sharedAudio = new Audio();
+    sharedAudio.preload = 'auto';
+    let audioUnlocked = false;
+    let speechToken = 0;
+
+    function unlockSharedAudio() {
+      if (audioUnlocked) return;
+      try {
+        sharedAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        const p = sharedAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            sharedAudio.pause();
+            sharedAudio.currentTime = 0;
+            audioUnlocked = true;
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
 
     function getVoiceConfig() {
       const style = localStorage.getItem('kasuya_voice_style') || 'sultry';
@@ -1137,15 +1157,13 @@
     }
 
     function stopAllSpeech() {
-      if (currentAudioEl) {
-        try {
-          currentAudioEl.onended = null;
-          currentAudioEl.onerror = null;
-          currentAudioEl.pause();
-          currentAudioEl.currentTime = 0;
-        } catch (e) {}
-        currentAudioEl = null;
-      }
+      speechToken++;
+      try {
+        sharedAudio.onended = null;
+        sharedAudio.onerror = null;
+        sharedAudio.pause();
+        sharedAudio.currentTime = 0;
+      } catch (e) {}
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
@@ -1171,19 +1189,28 @@
       window.speechSynthesis.speak(u);
     }
 
-    function playSingleMp3(key) {
+    function playSingleMp3(key, token) {
       return new Promise((resolve, reject) => {
-        const audio = new Audio(`./audio/${key}.mp3`);
-        currentAudioEl = audio;
-        audio.onended = () => {
-          if (currentAudioEl === audio) currentAudioEl = null;
+        if (token !== speechToken) return resolve('cancelled');
+        sharedAudio.onended = null;
+        sharedAudio.onerror = null;
+        sharedAudio.pause();
+        sharedAudio.src = `./audio/${key}.mp3`;
+        sharedAudio.currentTime = 0;
+        sharedAudio.onended = () => {
+          sharedAudio.onended = null;
+          sharedAudio.onerror = null;
           resolve(key);
         };
-        audio.onerror = () => {
-          if (currentAudioEl === audio) currentAudioEl = null;
+        sharedAudio.onerror = () => {
+          sharedAudio.onended = null;
+          sharedAudio.onerror = null;
           reject(new Error(`./audio/${key}.mp3 로드 실패`));
         };
-        audio.play().catch(reject);
+        const p = sharedAudio.play();
+        if (p && typeof p.catch === 'function') {
+          p.then(() => { audioUnlocked = true; }).catch(reject);
+        }
       });
     }
 
@@ -1194,16 +1221,18 @@
 
       if (!forceLocal && engine === 'mp3' && audioKey) {
         stopAllSpeech();
-        playSingleMp3(audioKey)
-          .then(() => {
+        const myToken = speechToken;
+        playSingleMp3(audioKey, myToken)
+          .then((res) => {
+            if (res === 'cancelled' || myToken !== speechToken) return;
             if (cumAudioKey) {
-              return playSingleMp3(cumAudioKey).catch(() => {
-                if (cumText) speakLocal(cumText, { append: true });
+              return playSingleMp3(cumAudioKey, myToken).catch(() => {
+                if (myToken === speechToken && cumText) speakLocal(cumText, { append: true });
               });
             }
           })
           .catch(() => {
-            speakLocal(polished);
+            if (myToken === speechToken) speakLocal(polished);
           });
         return;
       }
@@ -1229,10 +1258,11 @@
 
       try {
         stopAllSpeech();
-        await playSingleMp3(firstStep.audioKey);
-        if (firstStep.cumAudioKey) {
-          await playSingleMp3(firstStep.cumAudioKey).catch(() => {
-            if (firstStep.cumText) speakLocal(firstStep.cumText, { append: true });
+        const myToken = speechToken;
+        await playSingleMp3(firstStep.audioKey, myToken);
+        if (myToken === speechToken && firstStep.cumAudioKey) {
+          await playSingleMp3(firstStep.cumAudioKey, myToken).catch(() => {
+            if (myToken === speechToken && firstStep.cumText) speakLocal(firstStep.cumText, { append: true });
           });
         }
         statusEl.style.color = 'var(--ok)';
@@ -1271,8 +1301,9 @@
       const engine = localStorage.getItem('kasuya_voice_engine') || 'mp3';
       if (engine === 'mp3' && document.getElementById('opt-tts').checked) {
         stopAllSpeech();
-        playSingleMp3(`cd_${countdownLeft}`).catch(() => {
-          speakLocal(`${countdownLeft}`);
+        const myToken = speechToken;
+        playSingleMp3(`cd_${countdownLeft}`, myToken).catch(() => {
+          if (myToken === speechToken) speakLocal(`${countdownLeft}`);
         });
       } else {
         speak(`${countdownLeft}`, { forceLocal: true });
@@ -1362,6 +1393,7 @@
     function toggleTimer() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
+      unlockSharedAudio();
       if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
         window.speechSynthesis.getVoices();
       }
