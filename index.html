@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="카스야 타이머" />
   <link rel="apple-touch-icon" href="icon.png" />
-  <title>테츠 카스야 드립 타이머 · SLEEVE EDITION</title>
+  <title>테츠 카스야 드립 타이머 · SLEEVE PRO</title>
   <style>
     :root {
       --bg: #0c0c0e;
@@ -17,11 +17,13 @@
       --ink: #f5f3ef;
       --muted: #9b9790;
       --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(218, 177, 128, 0.28);
+      --line-strong: rgba(218, 177, 128, 0.30);
       --accent: #dab180;
       --accent-soft: rgba(218, 177, 128, 0.14);
       --accent-ink: #12100e;
       --ok: #8bc49a;
+      --ice: #7ec8e3;
+      --ice-soft: rgba(126, 200, 227, 0.14);
     }
 
     * {
@@ -32,7 +34,7 @@
 
     body {
       margin: 0 auto;
-      padding: calc(20px + env(safe-area-inset-top)) 18px calc(52px + env(safe-area-inset-bottom));
+      padding: calc(20px + env(safe-area-inset-top)) 18px calc(56px + env(safe-area-inset-bottom));
       max-width: 460px;
       background:
         radial-gradient(circle at 50% -10%, rgba(218, 177, 128, 0.09), transparent 55%),
@@ -40,6 +42,15 @@
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       -webkit-font-smoothing: antialiased;
+    }
+
+    body.focus-mode .dim-on-brew {
+      opacity: 0.42;
+      transition: opacity 0.35s ease;
+    }
+
+    .dim-on-brew {
+      transition: opacity 0.35s ease;
     }
 
     .app-header {
@@ -129,14 +140,15 @@
     }
 
     .label-sm {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       letter-spacing: 0.06em;
       color: var(--muted);
       font-weight: 600;
+      display: block;
     }
 
     .ratio-pill {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
@@ -146,6 +158,12 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .ratio-pill.ice {
+      color: var(--ice);
+      background: var(--ice-soft);
+      border-color: rgba(126, 200, 227, 0.35);
+    }
+
     .pill-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -153,13 +171,20 @@
       margin-top: 10px;
     }
 
+    .pill-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
     .chip {
-      padding: 10px 6px;
+      padding: 9px 6px;
       border-radius: 12px;
       border: 1px solid var(--line);
       background: var(--surface-2);
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -169,6 +194,13 @@
       background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--ink);
+      font-weight: 700;
+    }
+
+    .chip.ice-active {
+      background: var(--ice-soft);
+      border-color: var(--ice);
+      color: var(--ice);
       font-weight: 700;
     }
 
@@ -190,7 +222,7 @@
 
     .clock-stage {
       text-align: center;
-      padding: 20px 0 12px;
+      padding: 18px 0 10px;
     }
 
     .clock-mode-tag {
@@ -203,8 +235,16 @@
       min-height: 16px;
     }
 
+    .clock-metrics {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
     .clock-digits {
-      font-size: 4.1rem;
+      font-size: 3.9rem;
       font-weight: 800;
       line-height: 1.02;
       letter-spacing: -0.02em;
@@ -215,6 +255,33 @@
     .clock-digits.countdown {
       color: var(--accent);
       font-size: 4.5rem;
+    }
+
+    .target-weight-box {
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-left: 16px;
+      border-left: 1px solid var(--line);
+    }
+
+    .target-weight-box.show {
+      display: inline-flex;
+    }
+
+    .tw-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .tw-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
     }
 
     .wake-status {
@@ -237,16 +304,34 @@
     }
 
     .cue-card {
+      position: relative;
+      overflow: hidden;
       margin-top: 14px;
-      padding: 16px;
+      padding: 16px 16px 20px;
       border-radius: 16px;
       background: linear-gradient(180deg, rgba(218, 177, 128, 0.09), rgba(218, 177, 128, 0.03));
       border: 1px solid var(--line-strong);
-      min-height: 86px;
+      min-height: 88px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       text-align: left;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    @keyframes goldPulse {
+      0%, 100% {
+        border-color: rgba(218, 177, 128, 0.45);
+        box-shadow: 0 0 0 0 rgba(218, 177, 128, 0.0);
+      }
+      50% {
+        border-color: #f3cfa1;
+        box-shadow: 0 0 22px 2px rgba(218, 177, 128, 0.36);
+      }
+    }
+
+    .cue-card.pulse-alert {
+      animation: goldPulse 0.9s ease-in-out infinite;
     }
 
     .cue-title {
@@ -260,6 +345,48 @@
       font-size: 0.9rem;
       color: var(--ink);
       line-height: 1.45;
+    }
+
+    .cue-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .cue-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b88b58, #f0caa0);
+      transition: width 0.35s linear;
+    }
+
+    .dial-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      text-align: left;
+    }
+
+    .dial-box.show {
+      display: block;
+    }
+
+    .dial-advice {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(218, 177, 128, 0.08);
+      border-left: 3px solid var(--accent);
+      font-size: 0.82rem;
+      color: var(--ink);
+      line-height: 1.5;
+      display: none;
     }
 
     .action-grid {
@@ -295,12 +422,20 @@
     .audio-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       margin-top: 14px;
       padding-top: 12px;
       border-top: 1px solid var(--line);
       font-size: 0.8rem;
       color: var(--muted);
+    }
+
+    .audio-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
     }
 
     .audio-bar label {
@@ -310,13 +445,38 @@
       cursor: pointer;
     }
 
+    .voice-chip-tag {
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--line-strong);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
     .timeline {
       margin-top: 14px;
-      max-height: 228px;
+      max-height: 224px;
       overflow-y: auto;
       scroll-behavior: smooth;
       border-top: 1px solid var(--line);
       padding-top: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(218, 177, 128, 0.3) transparent;
+    }
+
+    .timeline::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .timeline::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .timeline::-webkit-scrollbar-thumb {
+      background: rgba(218, 177, 128, 0.28);
+      border-radius: 999px;
     }
 
     .tl-row {
@@ -379,6 +539,56 @@
       cursor: pointer;
     }
 
+    .bean-log-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bean-log-item {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .bean-log-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .bean-log-title {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .bean-del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .save-bean-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -398,6 +608,8 @@
     .modal-box {
       width: 100%;
       max-width: 400px;
+      max-height: 88vh;
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--line-strong);
       border-radius: 20px;
@@ -407,13 +619,34 @@
     .modal-box input,
     .modal-box select {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--line);
       background: var(--bg);
       color: var(--ink);
-      margin: 8px 0 14px;
-      font-size: 0.88rem;
+      margin: 6px 0 12px;
+      font-size: 0.86rem;
+    }
+
+    .test-voice-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .voice-test-status {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      min-height: 18px;
+      line-height: 1.4;
     }
 
     footer {
@@ -440,7 +673,7 @@
 </head>
 <body>
 
-  <header class="app-header">
+  <header class="app-header dim-on-brew">
     <div>
       <div class="eyebrow">Tetsu Kasuya Pour Guide</div>
       <h1>카스야 드립 타이머</h1>
@@ -448,33 +681,62 @@
     <button class="ghost-btn" onclick="openModal()">⚙️ 설정</button>
   </header>
 
-  <nav class="segmented" aria-label="레시피 선택">
+  <nav class="segmented dim-on-brew" aria-label="레시피 선택">
     <button class="seg-btn active" id="tab-2026" onclick="selectRecipe('2026')">2026 V60네오</button>
     <button class="seg-btn" id="tab-2025" onclick="selectRecipe('2025')">2025 신의 레시피</button>
   </nav>
 
   <section class="panel">
-    <div class="panel-top">
-      <span class="label-sm">DOSE & RATIO (1:15)</span>
-      <span class="ratio-pill" id="water-summary">원두 20g / 물 300g</span>
-    </div>
+    <div class="dim-on-brew">
+      <div class="panel-top">
+        <span class="label-sm" id="ratio-label">DOSE & RATIO (1:15)</span>
+        <span class="ratio-pill" id="water-summary">원두 20g / 물 300g</span>
+      </div>
 
-    <div class="pill-row" id="dose-group">
-      <button class="chip" onclick="setDose(15)">15g · 225g</button>
-      <button class="chip active" onclick="setDose(20)">20g · 300g</button>
-      <button class="chip" onclick="setDose(25)">25g · 375g</button>
-    </div>
+      <div class="pill-row" id="dose-group">
+        <button class="chip" onclick="setDose(15)">15g</button>
+        <button class="chip active" onclick="setDose(20)">20g</button>
+        <button class="chip" onclick="setDose(25)">25g</button>
+      </div>
 
-    <div class="prep-strip" id="prep-note"></div>
+      <div class="pill-row-2">
+        <button class="chip active" id="ratio-15" onclick="setRatio(15)">1:15 표준</button>
+        <button class="chip" id="ratio-16" onclick="setRatio(16)">1:16 클린</button>
+        <button class="chip" id="mode-ice" onclick="toggleIceMode()">❄️ ICE 급랭</button>
+      </div>
+
+      <div class="prep-strip" id="prep-note"></div>
+    </div>
 
     <div class="clock-stage">
       <div class="clock-mode-tag" id="clock-tag">STANDBY</div>
-      <div class="clock-digits" id="timer-text">00:00</div>
+
+      <div class="clock-metrics">
+        <div class="clock-digits" id="timer-text">00:00</div>
+        <div class="target-weight-box" id="target-weight-box">
+          <span class="tw-label">TARGET WEIGHT</span>
+          <span class="tw-value" id="target-weight-val">0g</span>
+        </div>
+      </div>
+
       <div class="wake-status" id="wake-badge">● 화면 꺼짐 방지 활성</div>
 
-      <div class="cue-card">
+      <div class="cue-card" id="cue-card">
         <div class="cue-title" id="cur-title">추출 준비 완료</div>
         <div class="cue-desc" id="cur-desc">시작을 누르면 3·2·1 카운트다운 뒤 첫 번째 푸어를 안내해요.</div>
+        <div class="cue-progress-track">
+          <div class="cue-progress-fill" id="cue-progress"></div>
+        </div>
+      </div>
+
+      <div class="dial-box" id="dial-box">
+        <div class="label-sm" style="color:var(--accent); margin-bottom:8px;">☕ 방금 내린 커피, 맛은 어땠나요? (1탭 다이얼링)</div>
+        <div class="pill-row" style="margin-top:0;">
+          <button class="chip" onclick="showDialAdvice('sour')">🍋 시다 · 연함</button>
+          <button class="chip" onclick="showDialAdvice('sweet')">✨ 딱 좋음</button>
+          <button class="chip" onclick="showDialAdvice('bitter')">🍫 쓰다 · 떫음</button>
+        </div>
+        <div class="dial-advice" id="dial-advice"></div>
       </div>
     </div>
 
@@ -484,14 +746,17 @@
     </div>
 
     <div class="audio-bar">
-      <label><input type="checkbox" id="opt-tts" checked /> 음성 안내</label>
-      <label><input type="checkbox" id="opt-beep" checked /> 카운트 알림음</label>
+      <div class="audio-checks">
+        <label><input type="checkbox" id="opt-tts" checked /> 음성 안내</label>
+        <label><input type="checkbox" id="opt-beep" checked /> 카운트 알림음</label>
+      </div>
+      <span class="voice-chip-tag" id="voice-status-badge">MP3: SunHi (오프라인·무제한)</span>
     </div>
 
     <div class="timeline" id="schedule-list"></div>
   </section>
 
-  <section class="panel">
+  <section class="panel dim-on-brew">
     <div class="section-kicker">Comandante C40 & Label Scan</div>
 
     <div class="pill-row">
@@ -511,6 +776,17 @@
     <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none;" onchange="handleLabelPhoto(event)" />
     <button class="scan-trigger" onclick="triggerCamera()">📷 원두 라벨 AI 스캔</button>
     <div id="ai-result" style="margin-top:10px; font-size:0.85rem; line-height:1.5;"></div>
+
+    <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--line);">
+      <div class="panel-top">
+        <span class="section-kicker" style="margin:0;">My Bean Log</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="label-sm" id="bean-count">0개 저장됨</span>
+          <button class="ghost-btn" style="padding:4px 10px; font-size:0.74rem;" onclick="saveBrewLog()">+ 직접 기록</button>
+        </div>
+      </div>
+      <div class="bean-log-list" id="bean-log-list"></div>
+    </div>
   </section>
 
   <footer>
@@ -523,15 +799,25 @@
   <div class="modal-backdrop" id="api-modal">
     <div class="modal-box">
       <div class="section-kicker">Voice & Gemini Settings</div>
-      <label class="label-sm" for="voice-style-select">음성 톤 스타일</label>
+
+      <label class="label-sm" for="voice-engine-select">음성 재생 방식</label>
+      <select id="voice-engine-select" onchange="syncVoiceModalUI()">
+        <option value="mp3">로컬 MP3 파일 (./audio/*.mp3 · 한도 무제한)</option>
+        <option value="local">기기 기본 TTS (브라우저 내장)</option>
+      </select>
+
+      <button type="button" class="test-voice-btn" onclick="previewVoice()">🔊 안내 음성 미리 들어보기</button>
+      <div class="voice-test-status" id="voice-test-status"></div>
+
+      <label class="label-sm" for="voice-style-select">기기 기본 TTS 톤 (MP3 없을 때 폴백)</label>
       <select id="voice-style-select" onchange="saveVoiceStyle()">
-        <option value="sultry">차분하고 나른한 톤 (추천 · 속도 0.90)</option>
+        <option value="sultry">차분하고 나른한 톤 (속도 0.90)</option>
         <option value="smooth">부드러운 나레이션 (속도 0.96)</option>
         <option value="clear">또렷한 가이드 (속도 1.05)</option>
       </select>
 
       <label class="label-sm" for="api-key-input">Gemini API 키 (라벨 스캔용)</label>
-      <p style="font-size:0.78rem; color:var(--muted); margin:4px 0 0;">
+      <p style="font-size:0.76rem; color:var(--muted); margin:4px 0 0;">
         내 브라우저의 <code>localStorage</code>에만 저장됩니다.
       </p>
       <input type="password" id="api-key-input" placeholder="AIza... 로 시작하는 키 입력" />
@@ -546,10 +832,11 @@
   <script>
     let recipe = '2026';
     let dose = 20;
+    let ratio = 15;
+    let isIce = false;
     let roast = 'light';
     let proc = 'washed';
 
-    // phase: 'idle' | 'countdown' | 'brewing' | 'paused' | 'done'
     let phase = 'idle';
     let pausedFromPhase = null;
     let countdownLeft = 3;
@@ -558,12 +845,15 @@
     let lastSpokenIdx = -1;
     let audioCtx = null;
     let wakeLock = null;
+    let lastScanText = '';
+    let lastTasteLabel = '';
+    let currentAudioEl = null;
 
     function getVoiceConfig() {
       const style = localStorage.getItem('kasuya_voice_style') || 'sultry';
-      if (style === 'sultry') return { rate: 0.90, pitch: 0.92 };
-      if (style === 'smooth') return { rate: 0.96, pitch: 1.0 };
-      return { rate: 1.05, pitch: 1.02 };
+      if (style === 'sultry') return { rate: 0.90, pitch: 1.08 };
+      if (style === 'smooth') return { rate: 0.96, pitch: 1.12 };
+      return { rate: 1.05, pitch: 1.05 };
     }
 
     function polishVoiceLine(line) {
@@ -571,6 +861,25 @@
         .replace(/부어주세요\./g, '부어주세요…')
         .replace(/주입하세요\./g, '주입해 주세요…')
         .replace(/맛있게 드세요\./g, '천천히, 맛있게 즐겨보세요.');
+    }
+
+    function updateVoiceBadge() {
+      const engine = localStorage.getItem('kasuya_voice_engine') || 'mp3';
+      const badge = document.getElementById('voice-status-badge');
+      if (!badge) return;
+      badge.textContent = engine === 'mp3'
+        ? 'MP3: SunHi (오프라인·무제한)'
+        : 'Local TTS (기기 기본)';
+    }
+
+    function syncVoiceModalUI() {
+      const engineEl = document.getElementById('voice-engine-select');
+      if (engineEl) localStorage.setItem('kasuya_voice_engine', engineEl.value);
+      updateVoiceBadge();
+    }
+
+    function setFocusMode(active) {
+      document.body.classList.toggle('focus-mode', active);
     }
 
     async function requestWakeLock() {
@@ -599,13 +908,25 @@
       }
     });
 
+    function getWaterPlan() {
+      const totalLiquid = dose * ratio;
+      if (isIce) {
+        const ice = Math.round(totalLiquid * 0.4);
+        const hot = totalLiquid - ice;
+        return { total: totalLiquid, hot, ice };
+      }
+      return { total: totalLiquid, hot: totalLiquid, ice: 0 };
+    }
+
     function getSteps() {
-      const total = dose * 15;
+      const { hot } = getWaterPlan();
       if (recipe === '2026') {
-        const pour = Math.round(total / 10);
+        const pour = Math.round(hot / 10);
         const list = [
           {
             t: 0,
+            target: pour,
+            audioKey: 'v60_1',
             title: '1차 뜸들이기',
             desc: `95~96°C · ${pour}g (누적 ${pour}g)`,
             voice: `1차 뜸들이기, ${pour}그램 부어주세요. 30초 기다릴게요.`
@@ -613,64 +934,81 @@
         ];
         for (let i = 2; i <= 10; i++) {
           const sec = 30 + (i - 2) * 15;
-          const cum = pour * i;
+          const cum = i === 10 ? hot : pour * i;
+          const stepPour = i === 10 ? hot - pour * 9 : pour;
           list.push({
             t: sec,
+            target: cum,
+            audioKey: `v60_${i}`,
             title: `${i}차 푸어`,
-            desc: `${pour}g (누적 ${cum}g)`,
-            voice: `${i}차 푸어, ${pour}그램. 누적 ${cum}그램입니다.`
+            desc: `${stepPour}g (누적 ${cum}g)`,
+            voice: `${i}차 푸어, ${stepPour}그램. 누적 ${cum}그램이에요.`
           });
         }
         list.push({
           t: 195,
+          target: hot,
+          audioKey: 'done',
           title: '추출 완료',
-          desc: '드리퍼를 내리고 향과 단맛을 즐기세요.',
+          desc: isIce ? '서버를 가볍게 스월링해 급랭한 뒤 즐기세요.' : '드리퍼를 내리고 향과 단맛을 즐기세요.',
           voice: '추출이 끝났어요. 맛있게 드세요.'
         });
         return list;
       } else {
-        const p1 = Math.round(total * (40 / 300));
-        const p2 = Math.round(total * (80 / 300));
-        const p3 = Math.round(total * (80 / 300));
-        const p4 = total - (p1 + p2 + p3);
-        const c1 = p1, c2 = c1 + p2, c3 = c2 + p3, c4 = total;
+        const p1 = Math.round(hot * (40 / 300));
+        const p2 = Math.round(hot * (80 / 300));
+        const p3 = Math.round(hot * (80 / 300));
+        const p4 = hot - (p1 + p2 + p3);
+        const c1 = p1, c2 = c1 + p2, c3 = c2 + p3, c4 = hot;
 
         return [
           {
             t: 0,
+            target: c1,
+            audioKey: 'sw_1',
             title: '밸브 닫힘 · 90°C',
             desc: `${p1}g 주입 (누적 ${c1}g)`,
-            voice: `밸브 닫힌 상태로, 90도 물 ${p1}그램 주입하세요.`
+            voice: `밸브 닫힌 상태로, 90도 물 ${p1}그램 주입해 주세요.`
           },
           {
             t: 40,
+            target: c2,
+            audioKey: 'sw_2',
             title: '밸브 열림 · 자연 온도',
             desc: `${p2}g 주입 (누적 ${c2}g)`,
-            voice: `밸브를 열고 ${p2}그램 주입해 주세요. 누적 ${c2}그램입니다.`
+            voice: `밸브를 열고 ${p2}그램 주입해 주세요. 누적 ${c2}그램이에요.`
           },
           {
             t: 90,
+            target: c3,
+            audioKey: 'sw_3',
             title: '밸브 열림 · 자연 온도',
             desc: `${p3}g 주입 (누적 ${c3}g) · 상온수로 70~80°C 준비`,
             voice: `밸브 열린 채로 ${p3}그램 주입해 누적 ${c3}그램을 맞추고, 남은 물에 상온수를 섞어 70에서 80도로 식혀주세요.`
           },
           {
             t: 130,
+            target: c4,
+            audioKey: 'sw_4',
             title: '밸브 닫힘 · 70~80°C',
             desc: `${p4}g 주입 (누적 ${c4}g)`,
-            voice: `밸브를 닫고 70에서 80도 물 ${p4}그램 주입, 누적 ${c4}그램입니다.`
+            voice: `밸브를 닫고 70에서 80도 물 ${p4}그램 주입, 누적 ${c4}그램이에요.`
           },
           {
             t: 165,
+            target: c4,
+            audioKey: 'sw_5',
             title: '밸브 열림 · 추출 마무리',
             desc: `누적 ${c4}g · 3분 30초 내외 완료`,
-            voice: `밸브를 열어 깔끔하게 마무리합니다.`
+            voice: `밸브를 열어 깔끔하게 마무리할게요.`
           },
           {
             t: 210,
+            target: c4,
+            audioKey: 'done',
             title: '밸브 열림 · 추출 완료',
-            desc: '3분 30초 내외 완료! 맛있게 드세요.',
-            voice: '3분 30초, 추출이 완료되었습니다. 맛있게 드세요.'
+            desc: isIce ? '얼음과 잘 섞어 시원하게 즐기세요!' : '3분 30초 내외 완료! 맛있게 드세요.',
+            voice: '3분 30초, 추출이 완료되었어요. 맛있게 드세요.'
           }
         ];
       }
@@ -702,10 +1040,21 @@
         box.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      document.getElementById('water-summary').textContent = `원두 ${dose}g / 물 ${dose * 15}g`;
+      const plan = getWaterPlan();
+      const summaryEl = document.getElementById('water-summary');
+      document.getElementById('ratio-label').textContent = `DOSE & RATIO (1:${ratio})`;
+      if (isIce) {
+        summaryEl.classList.add('ice');
+        summaryEl.textContent = `원두 ${dose}g · 물 ${plan.hot}g + 얼음 ${plan.ice}g`;
+      } else {
+        summaryEl.classList.remove('ice');
+        summaryEl.textContent = `원두 ${dose}g / 물 ${plan.total}g`;
+      }
+
+      const iceNote = isIce ? ` · <strong>서버에 얼음 ${plan.ice}g 미리 담기</strong>` : '';
       document.getElementById('prep-note').innerHTML = recipe === '2026'
-        ? '준비: <strong>95~96°C</strong> 고온 유지 · 코만단테 40~45클릭'
-        : '준비: <strong>90°C</strong> 물 + <strong>상온수 약 150g</strong> · 코만단테 28클릭';
+        ? `준비: <strong>95~96°C</strong> 고온 유지 · 코만단테 40~45클릭${iceNote}`
+        : `준비: <strong>90°C</strong> 물 + <strong>상온수 약 150g</strong> · 코만단테 28클릭${iceNote}`;
     }
 
     function updateGrind() {
@@ -715,10 +1064,13 @@
       if (roast === 'dark') base += 4;
       if (proc === 'natural') base += 2;
       if (proc === 'decaf') base += 3;
+      if (isIce) base -= 2;
 
-      const note = recipe === '2026'
-        ? '고온 10푸어로 단맛과 질감을 끌어올리는 세팅입니다.'
-        : '2025 신의 레시피(28클릭) 기준 배전도·가공방식 보정값입니다.';
+      const note = isIce
+        ? '아이스 급랭 모드: 물량이 적은 만큼 2클릭 가늘게 보정했습니다.'
+        : (recipe === '2026'
+          ? '고온 10푸어로 단맛과 질감을 끌어올리는 세팅입니다.'
+          : '2025 신의 레시피(28클릭) 기준 배전도·가공방식 보정값입니다.');
 
       document.getElementById('grind-box').innerHTML = `
         <div>추천 분쇄도: <span class="clicks-highlight">코만단테 ${base}~${base + 2} 클릭</span></div>
@@ -741,6 +1093,20 @@
         btn.classList.toggle('active', btn.textContent.startsWith(d + 'g'));
       });
       resetTimer();
+    }
+
+    function setRatio(r) {
+      ratio = r;
+      document.getElementById('ratio-15').classList.toggle('active', r === 15);
+      document.getElementById('ratio-16').classList.toggle('active', r === 16);
+      resetTimer();
+    }
+
+    function toggleIceMode() {
+      isIce = !isIce;
+      document.getElementById('mode-ice').classList.toggle('ice-active', isIce);
+      resetTimer();
+      updateGrind();
     }
 
     function setRoast(r) {
@@ -772,20 +1138,95 @@
       } catch (e) {}
     }
 
-    function speak(text) {
-      if (!document.getElementById('opt-tts').checked || !('speechSynthesis' in window)) return;
+    function stopAllSpeech() {
+      if (currentAudioEl) {
+        try {
+          currentAudioEl.pause();
+          currentAudioEl.currentTime = 0;
+        } catch (e) {}
+        currentAudioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function speakLocal(polished) {
+      if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const cfg = getVoiceConfig();
-      const u = new SpeechSynthesisUtterance(polishVoiceLine(text));
+      const u = new SpeechSynthesisUtterance(polished);
       u.lang = 'ko-KR';
       u.rate = cfg.rate;
       u.pitch = cfg.pitch;
 
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+      const femaleHint = voices.find(v =>
+        v.lang && v.lang.toLowerCase().startsWith('ko') &&
+        /yuna|sora|seoyeon|female|woman|유나|소라|서연/i.test(v.name)
+      );
+      const koVoice = femaleHint || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
       if (koVoice) u.voice = koVoice;
 
       window.speechSynthesis.speak(u);
+    }
+
+    function playMp3File(audioKey) {
+      return new Promise((resolve, reject) => {
+        stopAllSpeech();
+        const audio = new Audio(`./audio/${audioKey}.mp3`);
+        currentAudioEl = audio;
+        audio.onended = () => {
+          if (currentAudioEl === audio) currentAudioEl = null;
+          resolve(audioKey);
+        };
+        audio.onerror = () => {
+          if (currentAudioEl === audio) currentAudioEl = null;
+          reject(new Error(`./audio/${audioKey}.mp3 로드 실패`));
+        };
+        audio.play().catch(reject);
+      });
+    }
+
+    function speak(text, { audioKey = '', forceLocal = false } = {}) {
+      if (!document.getElementById('opt-tts').checked) return;
+      const polished = polishVoiceLine(text);
+      const engine = localStorage.getItem('kasuya_voice_engine') || 'mp3';
+
+      if (!forceLocal && engine === 'mp3' && audioKey) {
+        playMp3File(audioKey).catch(() => {
+          speakLocal(polished);
+        });
+        return;
+      }
+      speakLocal(polished);
+    }
+
+    async function previewVoice() {
+      syncVoiceModalUI();
+      const statusEl = document.getElementById('voice-test-status');
+      const engine = localStorage.getItem('kasuya_voice_engine') || 'mp3';
+      const sample = '1차 뜸들이기 시작할게요. 30초 기다려 주세요.';
+
+      if (engine !== 'mp3') {
+        statusEl.style.color = 'var(--ok)';
+        statusEl.textContent = '🔊 기기 기본 TTS로 재생 중입니다.';
+        speakLocal(polishVoiceLine(sample));
+        return;
+      }
+
+      statusEl.style.color = 'var(--accent)';
+      statusEl.textContent = '⏳ ./audio/v60_1.mp3 재생 중...';
+
+      try {
+        await playMp3File('v60_1');
+        statusEl.style.color = 'var(--ok)';
+        statusEl.textContent = '✅ ./audio/v60_1.mp3 재생 성공!';
+      } catch (err) {
+        statusEl.style.color = '#f08a8a';
+        statusEl.textContent = `⚠️ MP3 재생 실패 (${err.message}). HTTP/GitHub Pages로 열었는지 확인 후 기기 TTS로 대체합니다.`;
+        speakLocal(polishVoiceLine(sample));
+      }
     }
 
     function runCountdownStep() {
@@ -796,8 +1237,17 @@
       digitsEl.textContent = String(countdownLeft);
       document.getElementById('cur-title').textContent = `${countdownLeft}초 뒤 추출 시작`;
       document.getElementById('cur-desc').textContent = '드리퍼와 서버, 물 온도를 확인해 주세요.';
+      document.getElementById('cue-progress').style.width = `${((4 - countdownLeft) / 3) * 100}%`;
       playBeep(740, 0.09);
-      speak(`${countdownLeft}`);
+
+      const engine = localStorage.getItem('kasuya_voice_engine') || 'mp3';
+      if (engine === 'mp3' && document.getElementById('opt-tts').checked) {
+        playMp3File(`cd_${countdownLeft}`).catch(() => {
+          speakLocal(`${countdownLeft}`);
+        });
+      } else {
+        speak(`${countdownLeft}`, { forceLocal: true });
+      }
 
       countdownLeft--;
       if (countdownLeft < 0) {
@@ -807,6 +1257,7 @@
         lastSpokenIdx = -1;
         digitsEl.classList.remove('countdown');
         tagEl.textContent = 'BREWING';
+        document.getElementById('target-weight-box').classList.add('show');
         processBrewTick();
         mainInterval = setInterval(processBrewTick, 1000);
       }
@@ -817,8 +1268,13 @@
       document.getElementById('timer-text').textContent = formatTime(elapsed);
 
       const nextStep = steps.find(s => s.t > elapsed);
+      const cueCard = document.getElementById('cue-card');
+
       if (nextStep && nextStep.t - elapsed <= 3 && nextStep.t - elapsed >= 1) {
         playBeep(660, 0.08);
+        cueCard.classList.add('pulse-alert');
+      } else {
+        cueCard.classList.remove('pulse-alert');
       }
 
       let curIdx = -1;
@@ -826,24 +1282,59 @@
         if (elapsed >= steps[i].t) curIdx = i;
       }
 
+      if (curIdx !== -1 && nextStep) {
+        const startT = steps[curIdx].t;
+        const span = Math.max(1, nextStep.t - startT);
+        const pct = Math.min(100, Math.max(0, ((elapsed - startT) / span) * 100));
+        document.getElementById('cue-progress').style.width = `${pct}%`;
+      } else if (curIdx === steps.length - 1) {
+        document.getElementById('cue-progress').style.width = '100%';
+      }
+
       if (curIdx !== -1 && curIdx !== lastSpokenIdx) {
         lastSpokenIdx = curIdx;
         const st = steps[curIdx];
         document.getElementById('cur-title').textContent = st.title;
         document.getElementById('cur-desc').textContent = st.desc;
+        document.getElementById('target-weight-val').textContent = `${st.target}g`;
         playBeep(988, 0.16);
-        speak(st.voice);
+        speak(st.voice, { audioKey: st.audioKey });
         renderSchedule();
 
         if (curIdx === steps.length - 1) {
           clearInterval(mainInterval);
           phase = 'done';
+          setFocusMode(false);
+          cueCard.classList.remove('pulse-alert');
           document.getElementById('clock-tag').textContent = 'FINISHED';
           releaseWakeLock();
           document.getElementById('start-btn').textContent = '▶ 다시 시작';
+          document.getElementById('dial-box').classList.add('show');
         }
       }
       elapsed++;
+    }
+
+    function showDialAdvice(taste) {
+      const box = document.getElementById('dial-advice');
+      box.style.display = 'block';
+      let msg = '';
+
+      if (taste === 'sour') {
+        lastTasteLabel = '🍋 시다 · 연함';
+        msg = '<strong>과소 추출 경향:</strong> 다음 잔은 코만단테를 <strong>2클릭 더 가늘게</strong> 가거나, 물 온도를 <strong>+2°C</strong> 높여 단맛을 끌어올려 보세요.';
+      } else if (taste === 'bitter') {
+        lastTasteLabel = '🍫 쓰다 · 떫음';
+        msg = '<strong>과다 추출 경향:</strong> 다음 잔은 코만단테를 <strong>2~3클릭 더 굵게</strong> 조정하거나, 후반 푸어 물 온도를 <strong>-2°C</strong> 낮춰 깔끔하게 마무리해 보세요.';
+      } else {
+        lastTasteLabel = '✨ 딱 좋음';
+        msg = '<strong>스윗 스팟 적중!</strong> 지금 세팅이 완벽해요. 아래 버튼으로 바로 기록해 두세요.';
+      }
+
+      box.innerHTML = `
+        <div>${msg}</div>
+        <button class="save-bean-btn" onclick="saveBrewLog()">💾 방금 추출 세팅 · 맛 평가 저장</button>
+      `;
     }
 
     function toggleTimer() {
@@ -857,13 +1348,16 @@
         clearInterval(mainInterval);
         pausedFromPhase = phase;
         phase = 'paused';
+        setFocusMode(false);
         releaseWakeLock();
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        document.getElementById('cue-card').classList.remove('pulse-alert');
+        stopAllSpeech();
         document.getElementById('clock-tag').textContent = 'PAUSED';
         document.getElementById('start-btn').textContent = '▶ 계속하기';
         renderSchedule();
       } else if (phase === 'paused') {
         phase = pausedFromPhase || 'brewing';
+        setFocusMode(true);
         requestWakeLock();
         document.getElementById('start-btn').textContent = '⏸ 일시정지';
         if (phase === 'countdown') {
@@ -881,7 +1375,12 @@
         countdownLeft = 3;
         elapsed = 0;
         lastSpokenIdx = -1;
+        lastTasteLabel = '';
+        setFocusMode(true);
         requestWakeLock();
+        document.getElementById('dial-box').classList.remove('show');
+        document.getElementById('dial-advice').style.display = 'none';
+        document.getElementById('target-weight-box').classList.remove('show');
         document.getElementById('start-btn').textContent = '⏸ 일시정지';
         renderSchedule();
         runCountdownStep();
@@ -896,13 +1395,20 @@
       countdownLeft = 3;
       elapsed = 0;
       lastSpokenIdx = -1;
+      setFocusMode(false);
       releaseWakeLock();
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      stopAllSpeech();
 
       const digitsEl = document.getElementById('timer-text');
       digitsEl.classList.remove('countdown');
       digitsEl.textContent = '00:00';
       document.getElementById('clock-tag').textContent = 'STANDBY';
+      document.getElementById('target-weight-box').classList.remove('show');
+      document.getElementById('target-weight-val').textContent = '0g';
+      document.getElementById('cue-card').classList.remove('pulse-alert');
+      document.getElementById('cue-progress').style.width = '0%';
+      document.getElementById('dial-box').classList.remove('show');
+      document.getElementById('dial-advice').style.display = 'none';
       document.getElementById('cur-title').textContent = '추출 준비 완료';
       document.getElementById('cur-desc').textContent = '시작을 누르면 3·2·1 카운트다운 뒤 첫 번째 푸어를 안내해요.';
       document.getElementById('start-btn').textContent = '▶ 추출 시작';
@@ -912,6 +1418,8 @@
     function openModal() {
       document.getElementById('api-key-input').value = localStorage.getItem('gemini_api_key') || '';
       document.getElementById('voice-style-select').value = localStorage.getItem('kasuya_voice_style') || 'sultry';
+      document.getElementById('voice-engine-select').value = localStorage.getItem('kasuya_voice_engine') || 'mp3';
+      document.getElementById('voice-test-status').textContent = '';
       document.getElementById('api-modal').classList.add('open');
     }
 
@@ -926,10 +1434,11 @@
 
     function saveSettings() {
       saveVoiceStyle();
+      syncVoiceModalUI();
       const keyVal = document.getElementById('api-key-input').value.trim();
       localStorage.setItem('gemini_api_key', keyVal);
       closeModal();
-      alert('음성 톤과 API 설정이 저장되었습니다.');
+      alert('음성 재생 방식과 설정이 저장되었습니다.');
     }
 
     function triggerCamera() {
@@ -943,6 +1452,80 @@
         return;
       }
       document.getElementById('camera-input').click();
+    }
+
+    function getBeanLogs() {
+      try { return JSON.parse(localStorage.getItem('kasuya_bean_logs') || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function renderBeanLogs() {
+      const logs = getBeanLogs();
+      document.getElementById('bean-count').textContent = `${logs.length}개 저장됨`;
+      const box = document.getElementById('bean-log-list');
+      if (!logs.length) {
+        box.innerHTML = '<div style="font-size:0.8rem; color:var(--muted);">라벨을 스캔하거나 맛 평가를 누른 뒤 저장하면 나만의 원두 노트가 쌓입니다.</div>';
+        return;
+      }
+      box.innerHTML = logs.map((item, idx) => `
+        <div class="bean-log-item">
+          <div class="bean-log-head">
+            <span class="bean-log-title">${item.name}</span>
+            <button class="bean-del-btn" onclick="deleteBeanLog(${idx})">삭제</button>
+          </div>
+          <div style="color:var(--muted); font-size:0.74rem; margin-bottom:4px;">${item.date} · ${item.recipe}</div>
+          <div>${item.summary.replace(/\n/g, '<br>')}</div>
+        </div>
+      `).join('');
+    }
+
+    function saveBrewLog() {
+      const name = prompt('원두 이름을 입력하세요 (예: 에티오피아 구지):');
+      if (!name) return;
+
+      const memo = prompt('한 줄 메모 (클릭 수, 물 온도, 맛 느낌 등 / 생략 가능):', '') || '';
+      const clicksText = document.querySelector('.clicks-highlight')?.textContent || '';
+      const modeText = isIce ? `ICE (1:${ratio})` : `HOT (1:${ratio})`;
+      const recipeText = recipe === '2026' ? '2026 V60네오' : '2025 신의 레시피';
+
+      const lines = [
+        `세팅: 원두 ${dose}g · ${modeText} · ${clicksText}`,
+        lastTasteLabel ? `맛 평가: ${lastTasteLabel}` : '',
+        memo.trim() ? `메모: ${memo.trim()}` : ''
+      ].filter(Boolean).join('\n');
+
+      const logs = getBeanLogs();
+      logs.unshift({
+        name: name.trim(),
+        summary: lines,
+        recipe: recipeText,
+        date: new Date().toLocaleDateString('ko-KR')
+      });
+      localStorage.setItem('kasuya_bean_logs', JSON.stringify(logs.slice(0, 30)));
+      renderBeanLogs();
+    }
+
+    function saveCurrentScan() {
+      if (!lastScanText) return;
+      const defaultName = lastScanText.split('\n')[0].replace(/[*#-]/g, '').trim().slice(0, 28) || '새 원두';
+      const name = prompt('원두 이름을 입력하세요:', defaultName);
+      if (!name) return;
+      const logs = getBeanLogs();
+      logs.unshift({
+        name: name.trim(),
+        summary: lastScanText,
+        recipe: recipe === '2026' ? '2026 V60네오' : '2025 신의 레시피',
+        date: new Date().toLocaleDateString('ko-KR')
+      });
+      localStorage.setItem('kasuya_bean_logs', JSON.stringify(logs.slice(0, 30)));
+      renderBeanLogs();
+    }
+
+    function deleteBeanLog(idx) {
+      const logs = getBeanLogs();
+      logs.splice(idx, 1);
+      localStorage.setItem('kasuya_bean_logs', JSON.stringify(logs));
+      renderBeanLogs();
     }
 
     async function handleLabelPhoto(e) {
@@ -970,7 +1553,13 @@
           });
           const data = await res.json();
           const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '라벨을 인식하지 못했습니다. 더 선명하게 찍어보세요.';
-          out.innerHTML = `<div style="padding:12px; background:var(--surface-2); border-radius:12px; border-left:3px solid var(--accent);">${text.replace(/\n/g, '<br>')}</div>`;
+          lastScanText = text;
+          out.innerHTML = `
+            <div style="padding:12px; background:var(--surface-2); border-radius:12px; border-left:3px solid var(--accent);">
+              ${text.replace(/\n/g, '<br>')}
+              <button class="save-bean-btn" onclick="saveCurrentScan()">💾 내 원두 로그에 저장</button>
+            </div>
+          `;
         } catch (err) {
           out.innerHTML = '⚠️ 분석 실패: API 키가 올바른지 또는 인터넷 연결을 확인해 주세요.';
         }
@@ -981,8 +1570,10 @@
     if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
       window.speechSynthesis.getVoices();
     }
+    updateVoiceBadge();
     renderSchedule();
     updateGrind();
+    renderBeanLogs();
   </script>
 </body>
 </html>
