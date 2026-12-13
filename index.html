@@ -836,13 +836,24 @@
     let lastScanText = '';
     let lastTasteLabel = '';
 
-    // 아이폰 사파리 자동 재생 차단을 피하기 위한 단일 공용 오디오 객체
     const sharedAudio = new Audio();
     sharedAudio.preload = 'auto';
     let audioUnlocked = false;
     let speechToken = 0;
 
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
     function unlockSharedAudio() {
+      ensureAudioCtx();
       if (audioUnlocked) return;
       try {
         sharedAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -913,6 +924,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && (phase === 'countdown' || phase === 'brewing')) {
         requestWakeLock();
+        ensureAudioCtx();
       }
     });
 
@@ -1139,20 +1151,22 @@
       updateGrind();
     }
 
-    function playBeep(freq = 880, dur = 0.12) {
+    function playBeep(freq = 784, dur = 0.09) {
       if (!document.getElementById('opt-beep').checked) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + dur + 0.01);
       } catch (e) {}
     }
 
@@ -1241,6 +1255,7 @@
 
     async function previewVoice() {
       syncVoiceModalUI();
+      unlockSharedAudio();
       const statusEl = document.getElementById('voice-test-status');
       const engine = localStorage.getItem('kasuya_voice_engine') || 'mp3';
       const firstStep = getSteps()[0];
@@ -1318,9 +1333,11 @@
 
       const nextStep = steps.find(s => s.t > elapsed);
       const cueCard = document.getElementById('cue-card');
+      const rem = nextStep ? nextStep.t - elapsed : 999;
 
-      if (nextStep && nextStep.t - elapsed <= 3 && nextStep.t - elapsed >= 1) {
-        playBeep(660, 0.08);
+      if (nextStep && rem <= 3 && rem >= 1) {
+        // 3초 전부터 "투·투·투" 신호음
+        playBeep(784, 0.09);
         cueCard.classList.add('pulse-alert');
       } else {
         cueCard.classList.remove('pulse-alert');
@@ -1346,7 +1363,7 @@
         document.getElementById('cur-title').textContent = st.title;
         document.getElementById('cur-desc').textContent = st.desc;
         document.getElementById('target-weight-val').textContent = `${st.target}g`;
-        playBeep(988, 0.16);
+        playBeep(988, 0.14);
         speak(st.voice, {
           audioKey: st.audioKey,
           cumAudioKey: st.cumAudioKey,
@@ -1391,8 +1408,6 @@
     }
 
     function toggleTimer() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
       unlockSharedAudio();
       if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
         window.speechSynthesis.getVoices();
