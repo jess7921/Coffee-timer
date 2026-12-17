@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="카스야 타이머" />
   <link rel="apple-touch-icon" href="icon.png" />
-  <title>테츠 카스야 드립 타이머 · SLEEVE PRO</title>
+  <title>테츠 카스야 드립 타이머 · v1.4</title>
   <style>
     :root {
       --bg: #0c0c0e;
@@ -56,7 +56,8 @@
     .app-header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
+      gap: 10px;
       padding-bottom: 16px;
       margin-bottom: 18px;
       border-bottom: 1px solid var(--line);
@@ -71,11 +72,30 @@
       margin-bottom: 4px;
     }
 
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     h1 {
       margin: 0;
-      font-size: 1.28rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 1.48rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent-ink);
+      background: var(--accent);
+      letter-spacing: 0.02em;
     }
 
     .ghost-btn {
@@ -88,6 +108,7 @@
       font-weight: 600;
       cursor: pointer;
       transition: border-color 0.2s, background 0.2s;
+      white-space: nowrap;
     }
 
     .ghost-btn:hover {
@@ -664,7 +685,10 @@
   <header class="app-header dim-on-brew">
     <div>
       <div class="eyebrow">Tetsu Kasuya Pour Guide</div>
-      <h1>카스야 드립 타이머</h1>
+      <div class="title-row">
+        <h1>카스야 드립 타이머</h1>
+        <span class="version-badge">v1.4</span>
+      </div>
     </div>
     <button class="ghost-btn" onclick="openModal()">⚙️ 설정</button>
   </header>
@@ -736,7 +760,7 @@
     <div class="audio-bar">
       <div class="audio-checks">
         <label><input type="checkbox" id="opt-tts" checked /> 음성 안내</label>
-        <label><input type="checkbox" id="opt-beep" checked /> 카운트 알림음</label>
+        <label><input type="checkbox" id="opt-beep" checked /> 3초 전 투투투</label>
       </div>
       <span class="voice-chip-tag" id="voice-status-badge">MP3 연속 재생</span>
     </div>
@@ -778,7 +802,7 @@
   </section>
 
   <footer>
-    <div>Tetsu Kasuya 2025 God Recipe · 2026 Hario V60 Neo</div>
+    <div>Tetsu Kasuya 2025 God Recipe · 2026 Hario V60 Neo · v1.4</div>
     <a class="creator-badge" href="https://www.instagram.com/jungbinpapa/" target="_blank" rel="noopener">
       Made by @jungbinpapa
     </a>
@@ -799,9 +823,9 @@
 
       <label class="label-sm" for="voice-style-select">기기 기본 TTS 톤 (MP3 없을 때 폴백)</label>
       <select id="voice-style-select" onchange="saveVoiceStyle()">
-        <option value="sultry">차분하고 나른한 톤 (속도 0.92)</option>
-        <option value="smooth">부드러운 나레이션 (속도 0.98)</option>
-        <option value="clear">또렷한 가이드 (속도 1.06)</option>
+        <option value="sultry">차분하고 나른한 톤 (속도 0.94)</option>
+        <option value="smooth">부드러운 나레이션 (속도 1.00)</option>
+        <option value="clear">또렷한 가이드 (속도 1.08)</option>
       </select>
 
       <label class="label-sm" for="api-key-input">Gemini API 키 (라벨 스캔용)</label>
@@ -870,9 +894,9 @@
 
     function getVoiceConfig() {
       const style = localStorage.getItem('kasuya_voice_style') || 'sultry';
-      if (style === 'sultry') return { rate: 0.92, pitch: 1.08 };
-      if (style === 'smooth') return { rate: 0.98, pitch: 1.12 };
-      return { rate: 1.06, pitch: 1.05 };
+      if (style === 'sultry') return { rate: 0.94, pitch: 1.08 };
+      if (style === 'smooth') return { rate: 1.00, pitch: 1.12 };
+      return { rate: 1.08, pitch: 1.05 };
     }
 
     function polishVoiceLine(line) {
@@ -958,6 +982,7 @@
           const sec = 30 + (i - 2) * 15;
           const cum = i === 10 ? hot : pour * i;
           const stepPour = i === 10 ? hot - pour * 9 : pour;
+          const baseTitle = i === 10 ? '10차, 마지막 푸어입니다.' : `${i}차 푸어 시작해 주세요.`;
           list.push({
             t: sec,
             target: cum,
@@ -966,7 +991,7 @@
             cumText: `누적 ${cum}그램입니다.`,
             title: `${i}차 푸어`,
             desc: `${stepPour}g (누적 ${cum}g)`,
-            voice: `${i}차 푸어, ${stepPour}그램. 누적 ${cum}그램이에요.`
+            voice: `${baseTitle} 누적 ${cum}그램입니다.`
           });
         }
         list.push({
@@ -996,7 +1021,7 @@
             cumText: `누적 ${c1}그램입니다.`,
             title: '밸브 닫힘 · 90°C',
             desc: `${p1}g 주입 (누적 ${c1}g)`,
-            voice: `밸브 닫힌 상태로, 90도 물 ${p1}그램 주입해 주세요. 누적 ${c1}그램이에요.`
+            voice: `밸브를 닫고, 90도 물로 1차 주입해 주세요. 누적 ${c1}그램입니다.`
           },
           {
             t: 40,
@@ -1006,7 +1031,7 @@
             cumText: `누적 ${c2}그램입니다.`,
             title: '밸브 열림 · 자연 온도',
             desc: `${p2}g 주입 (누적 ${c2}g)`,
-            voice: `밸브를 열고 ${p2}그램 주입해 주세요. 누적 ${c2}그램이에요.`
+            voice: `밸브를 열고, 2차 주입해 주세요. 누적 ${c2}그램입니다.`
           },
           {
             t: 90,
@@ -1016,7 +1041,7 @@
             cumText: `누적 ${c3}그램입니다.`,
             title: '밸브 열림 · 자연 온도',
             desc: `${p3}g 주입 (누적 ${c3}g) · 상온수로 70~80°C 준비`,
-            voice: `밸브 열린 채로 ${p3}그램 주입, 누적 ${c3}그램이에요.`
+            voice: `밸브 열린 상태로 3차 주입하고, 남은 물은 상온수를 섞어 식혀주세요. 누적 ${c3}그램입니다.`
           },
           {
             t: 130,
@@ -1026,7 +1051,7 @@
             cumText: `누적 ${c4}그램입니다.`,
             title: '밸브 닫힘 · 70~80°C',
             desc: `${p4}g 주입 (누적 ${c4}g)`,
-            voice: `밸브를 닫고 식힌 물 ${p4}그램 주입, 누적 ${c4}그램이에요.`
+            voice: `밸브를 닫고, 식힌 물로 마지막 주입해 주세요. 누적 ${c4}그램입니다.`
           },
           {
             t: 165,
@@ -1036,7 +1061,7 @@
             cumText: `누적 ${c4}그램입니다.`,
             title: '밸브 열림 · 추출 마무리',
             desc: `누적 ${c4}g · 3분 30초 내외 완료`,
-            voice: `밸브를 열어 깔끔하게 마무리할게요. 누적 ${c4}그램이에요.`
+            voice: `밸브를 열어 깔끔하게 마무리할게요. 누적 ${c4}그램입니다.`
           },
           {
             t: 210,
@@ -1046,7 +1071,7 @@
             cumText: '',
             title: '밸브 열림 · 추출 완료',
             desc: isIce ? '얼음과 잘 섞어 시원하게 즐기세요!' : '3분 30초 내외 완료! 맛있게 드세요.',
-            voice: '3분 30초, 추출이 완료되었어요. 맛있게 드세요.'
+            voice: '추출이 완료되었어요. 천천히, 맛있게 드세요.'
           }
         ];
       }
@@ -1151,7 +1176,7 @@
       updateGrind();
     }
 
-    function playBeep(freq = 784, dur = 0.09) {
+    function playBeep(freq = 820, dur = 0.085) {
       if (!document.getElementById('opt-beep').checked) return;
       try {
         const ctx = ensureAudioCtx();
@@ -1161,7 +1186,7 @@
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, ctx.currentTime);
         gain.gain.setValueAtTime(0.001, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.01);
+        gain.gain.linearRampToValueAtTime(0.2, ctx.currentTime + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -1259,7 +1284,7 @@
       const statusEl = document.getElementById('voice-test-status');
       const engine = localStorage.getItem('kasuya_voice_engine') || 'mp3';
       const firstStep = getSteps()[0];
-      const sample = firstStep ? firstStep.voice : '1차 뜸들이기 시작할게요. 30초 기다려 주세요. 누적 18그램입니다.';
+      const sample = firstStep ? firstStep.voice : '1차 뜸들이기 시작할게요. 30초 기다려 주세요. 누적 30그램입니다.';
 
       if (engine !== 'mp3') {
         statusEl.style.color = 'var(--ok)';
@@ -1311,7 +1336,7 @@
       document.getElementById('cur-title').textContent = `${countdownLeft}초 뒤 추출 시작`;
       document.getElementById('cur-desc').textContent = '드리퍼와 서버, 물 온도를 확인해 주세요.';
       document.getElementById('cue-progress').style.width = `${((4 - countdownLeft) / 3) * 100}%`;
-      playBeep(740, 0.09);
+      playBeep(740, 0.085);
 
       const engine = localStorage.getItem('kasuya_voice_engine') || 'mp3';
       if (engine === 'mp3' && document.getElementById('opt-tts').checked) {
@@ -1336,8 +1361,7 @@
       const rem = nextStep ? nextStep.t - elapsed : 999;
 
       if (nextStep && rem <= 3 && rem >= 1) {
-        // 3초 전부터 "투·투·투" 신호음
-        playBeep(784, 0.09);
+        playBeep(820, 0.085);
         cueCard.classList.add('pulse-alert');
       } else {
         cueCard.classList.remove('pulse-alert');
@@ -1363,7 +1387,6 @@
         document.getElementById('cur-title').textContent = st.title;
         document.getElementById('cur-desc').textContent = st.desc;
         document.getElementById('target-weight-val').textContent = `${st.target}g`;
-        playBeep(988, 0.14);
         speak(st.voice, {
           audioKey: st.audioKey,
           cumAudioKey: st.cumAudioKey,
